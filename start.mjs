@@ -27,4 +27,4 @@ http.createServer((req,res)=>{
   headers["Content-Length"]=end-start+1;res.writeHead(status,headers);
   if(req.method==="HEAD"){res.end();return;}
   const stream=createReadStream(src,{start,end});res.on("close",()=>stream.destroy());stream.on("error",()=>res.destroy());stream.pipe(res);
-}).listen(port,"127.0.0.1",()=>console.log("Cliproom Next: http://127.0.0.1:"+port+"/ (Ctrl+C to close)"));
+}).listen(port,"127.0.0.1",()=>console.log("NTK Cliproom: http://127.0.0.1:"+port+"/ (Ctrl+C to close)"));

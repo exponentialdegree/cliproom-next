@@ -1,4 +1,4 @@
-# Cliproom Next: sources and build order
+# NTK Cliproom: sources and build order
 
 ## Research that changed the design
 

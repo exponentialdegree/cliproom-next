@@ -1,4 +1,4 @@
-# Cliproom Next
+# NTK Cliproom
 
 A web editor you can use locally. It processes clips in the browser, rather than uploading them.
 
@@ -14,7 +14,7 @@ Chrome/Edge compatibility, file size and CPU speed affect rendering. Automatic o
 
 ## AI edit plans (local MCP)
 
-See [MCP setup](mcp/README.md). Save a project JSON, point the bridge at that one file and its own plans folder, then ask an MCP client to draft a trim, aspect or caption plan. Use **Import AI edit plan** in Cliproom. Read the proposed changes and click Apply only when ready, or Dismiss. **Restore before AI plan** returns to the snapshot taken immediately before applying the plan. The bridge does not touch media, control the browser, publish, accept arbitrary paths, or provide a cloud endpoint. Local stdio and plan generation were tested, not each named desktop client or remote ChatGPT.
+See [MCP setup](mcp/README.md). Save a project JSON, point the bridge at that one file and its own plans folder, then ask an MCP client to draft a trim, aspect or caption plan. Use **Import AI edit plan** in NTK Cliproom. Read the proposed changes and click Apply only when ready, or Dismiss. **Restore before AI plan** returns to the snapshot taken immediately before applying the plan. The bridge does not touch media, control the browser, publish, accept arbitrary paths, or provide a cloud endpoint. Local stdio and plan generation were tested, not each named desktop client or remote ChatGPT.
 
 ## What’s not in this build
 
