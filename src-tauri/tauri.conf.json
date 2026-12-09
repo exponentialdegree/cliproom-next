@@ -1,0 +1,49 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "NTK Cliproom",
+  "version": "0.1.0",
+  "identifier": "com.ntkhub.cliproom",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "NTK Cliproom",
+        "width": 1360,
+        "height": 890,
+        "minWidth": 360,
+        "minHeight": 580,
+        "resizable": true,
+        "useHttpsScheme": true,
+        "devtools": false
+      }
+    ],
+    "security": {
+      "capabilities": ["main-local"],
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' blob: data:; object-src 'none'; font-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "NTK Hub",
+    "icon": ["icons/icon.ico", "icons/128x128.png"],
+    "resources": {
+      "../.desktop-runtime/node.exe": "mcp-runtime/node.exe",
+      "../.desktop-runtime/NODE-LICENSE.txt": "mcp-runtime/NODE-LICENSE.txt",
+      "../mcp/server.mjs": "mcp-runtime/mcp/server.mjs",
+      "../dist/editor-core.js": "mcp-runtime/dist/editor-core.js"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "offlineInstaller", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}
