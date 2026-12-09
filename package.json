@@ -1,0 +1,13 @@
+{
+  "name": "ntk-cliproom-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Windows desktop packaging for the existing NTK Cliproom editor",
+  "scripts": {
+    "test": "node --test tests/editor.test.cjs mcp/server.test.mjs tests/packaging.test.cjs",
+    "desktop:build": "tauri build --target x86_64-pc-windows-msvc --bundles nsis --ci --no-sign -- --locked"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

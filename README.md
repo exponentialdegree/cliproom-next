@@ -2,7 +2,11 @@
 
 A web editor you can use locally. It processes clips in the browser, rather than uploading them.
 
-## Use on Windows
+## Windows desktop installer
+
+See the [Windows install guide](WINDOWS-DESKTOP.md) for the setup file and instructions. The browser source ZIP below remains a separate developer option.
+
+## Use the source ZIP on Windows
 
 1. Extract this ZIP into its own folder. Install [Node.js LTS](https://nodejs.org) if it is not already installed.
 2. Open `start-windows.bat`. When it prints the local address, open **http://127.0.0.1:4173/** in Chrome or Edge. Leave the window open while editing.
