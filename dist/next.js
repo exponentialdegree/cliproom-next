@@ -83,8 +83,8 @@ async function loadSource(url,name) {
   afterSource();
 }
 $("source").onchange=e=>{const file=e.target.files[0];e.target.value="";return importClip(file);};
-$("demo").onclick=()=>loadSource("demo.mp4","Cliproom demo.mp4");
-$("demoAudio").onclick=()=>loadSource("demo-audio.wav","Cliproom audio demo.wav");
+$("demo").onclick=()=>loadSource("demo.mp4","NTK Cliproom demo.mp4");
+$("demoAudio").onclick=()=>loadSource("demo-audio.wav","NTK Cliproom audio demo.wav");
 $("guideSource").onchange=e=>{const file=e.target.files[0];e.target.value="";return importClip(file);};
 
 $("quickAdd").onclick=()=>{
@@ -112,7 +112,7 @@ async function picked(e){
 $("openProject").onchange=async e=>{try{
   if(pack)return; const raw=await picked(e);if(raw===null)return;
   const x=JSON.parse(raw);
-  if(x?.schema!=="cliproom-project/v1"||typeof x.sourceName!=="string"||x.sourceName.length>255||!Number.isFinite(x.duration)||x.duration<=0)throw Error("Choose a Cliproom project JSON file.");
+  if(x?.schema!=="cliproom-project/v1"||typeof x.sourceName!=="string"||x.sourceName.length>255||!Number.isFinite(x.duration)||x.duration<=0)throw Error("Choose a NTK Cliproom project JSON file.");
   pendingProject=null;
   if(ready&&clipName===x.sourceName&&Math.abs(video.duration-x.duration)<=.08){fetchEdit(x,"open");clearPlan();beforePlan=null;$("undoPlan").hidden=true;status("Project reopened."+(x.separateOverlay?" Reattach the audio overlay in Studio.":""));}
   else{pendingProject=x;status("Choose the project's original media: "+x.sourceName);}

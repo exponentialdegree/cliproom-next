@@ -7,7 +7,7 @@ const ClipCore = (() => {
   const caption=(x,d)=>typeof x?.text==="string"&&x.text.trim().length>0&&x.text.length<=180&&span(x.start,x.end,d)&&["top","bottom",undefined].includes(x.position);
   const makeCaption=(x)=>({a:x.start,b:x.end,text:x.text.trim(),position:x.position||"bottom"});
   function readPlan(json,d) {
-    if(json?.schema!=="cliproom-edit-plan/v1"||!Array.isArray(json.commands)||json.commands.length<1||json.commands.length>30) throw Error("This is not a supported Cliproom edit plan.");
+    if(json?.schema!=="cliproom-edit-plan/v1"||!Array.isArray(json.commands)||json.commands.length<1||json.commands.length>30) throw Error("This is not a supported NTK Cliproom edit plan.");
     const clean=json.commands.map((c,i)=>{
       if(c?.op==="set_aspect"&&Object.hasOwn(ratios,c.value))return {op:c.op,value:c.value};
       if(c?.op==="trim"&&span(c.start,c.end,d))return {op:c.op,start:c.start,end:c.end};
