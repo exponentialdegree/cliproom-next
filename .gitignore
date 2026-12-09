@@ -1,0 +1,9 @@
+.openai/
+qa-temp/
+node_modules/
+.env
+.env.*
+*.cliproom.json
+cliproom-edit-plan-*.json
+test-results/
+playwright-report/
