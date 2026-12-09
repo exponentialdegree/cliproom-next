@@ -3,7 +3,7 @@ import {statSync,createReadStream} from "node:fs";
 import {fileURLToPath} from "node:url";
 const files={
   "/":["index.html","text/html; charset=utf-8"],"/index.html":["index.html","text/html; charset=utf-8"],
-  "/style.css":["style.css","text/css"],"/next.css":["next.css","text/css"],
+  "/style.css":["style.css","text/css"],"/next.css":["next.css","text/css"],"/studio-ui.css":["studio-ui.css","text/css"],"/shell.js":["shell.js","text/javascript"],
   "/webm-duration.js":["webm-duration.js","text/javascript"],"/app.js":["app.js","text/javascript"],"/editor-core.js":["editor-core.js","text/javascript"],
   "/next.js":["next.js","text/javascript"],"/convert-worker.js":["convert-worker.js","text/javascript"],
   "/demo.mp4":["demo.mp4","video/mp4"],"/demo-audio.wav":["demo-audio.wav","audio/wav"]
