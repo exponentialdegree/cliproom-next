@@ -7,14 +7,14 @@ A web editor you can use locally. It processes clips in the browser, rather than
 1. Extract this ZIP into its own folder. Install [Node.js LTS](https://nodejs.org) if it is not already installed.
 2. Open `start-windows.bat`. When it prints the local address, open **http://127.0.0.1:4173/** in Chrome or Edge. Leave the window open while editing.
 3. Click **Try demo clip**, or **Choose a file** in Guided mode. Click **Social reel** for vertical video, drag the handles to trim, type an opening caption, then preview and export.
-4. In **Studio**, find more precise trims, splitting and removal, framing, timed captions, SRT/VTT, independent source and overlay audio settings, and file-format options.
-5. **Save project** downloads an edit JSON. Keep the JSON next to your source video. To reopen, pick **Open project**, then reattach the original file when asked. Separate audio overlays must be reattached. Keep the original filename. If you joined audio clips, save **Download joined source WAV** from Studio and use that WAV when reopening the edit.
+4. In **Studio**, find more precise trims, splitting and removal, framing, timed captions, SRT/VTT, and independent source and overlay audio settings. Use **Settings → Export options** to choose video or audio-only output and the file format.
+5. **Save project** downloads an edit JSON. Keep the JSON next to your source video. To reopen, pick **Settings → Open project**, return to the Editor, then reattach the original file when asked. Separate audio overlays must be reattached. Keep the original filename. If you joined audio clips, save **Download joined source WAV** from Studio and use that WAV when reopening the edit.
 
 Chrome/Edge compatibility, file size and CPU speed affect rendering. Automatic often exports WebM. Explicit formats can start a pinned FFmpeg.wasm converter on first use (about 31 MB fetched from jsDelivr); media bytes stay on your device. The recorder runs in real time, so keep the tab in front. Start with short clips at 720p on the 16 GB CPU-only laptop.
 
 ## AI edit plans (local MCP)
 
-See [MCP setup](mcp/README.md). Save a project JSON, point the bridge at that one file and its own plans folder, then ask an MCP client to draft a trim, aspect or caption plan. Use **Import AI edit plan** in NTK Cliproom. Read the proposed changes and click Apply only when ready, or Dismiss. **Restore before AI plan** returns to the snapshot taken immediately before applying the plan. The bridge does not touch media, control the browser, publish, accept arbitrary paths, or provide a cloud endpoint. Local stdio and plan generation were tested, not each named desktop client or remote ChatGPT.
+See [MCP setup](mcp/README.md). Save a project JSON, point the bridge at that one file and its own plans folder, then ask an MCP client to draft a trim, aspect or caption plan. Use **Settings → Import AI edit plan** in NTK Cliproom. A valid plan opens the Editor for review. Read the proposed changes and click Apply only when ready, or Dismiss. **Restore before AI plan** returns to the snapshot taken immediately before applying the plan. The bridge does not touch media, control the browser, publish, accept arbitrary paths, or provide a cloud endpoint. Local stdio and plan generation were tested, not each named desktop client or remote ChatGPT.
 
 ## What’s not in this build
 
