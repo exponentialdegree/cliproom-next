@@ -1,0 +1,1 @@
+{"schema":"cliproom-edit-plan/v1","title":"Short test for review","commands":[{"op":"set_aspect","value":"1:1"},{"op":"trim","start":1,"end":5},{"op":"set_caption","text":"PLAN TEST","start":1,"end":3,"position":"top"}]}
