@@ -1,35 +1,55 @@
-# NTK Cliproom
+# NTK Cliproom local MCP bridge
 
-A web editor you can use locally. It processes clips in the browser, rather than uploading them.
+**Windows desktop installation:** Use the private executable and bridge paths described in the [Windows install guide](../WINDOWS-DESKTOP.md). No separate Node.js setup is needed for the installed desktop build.
 
-## Windows desktop installer
+Use a local MCP client to read an optional NTK Cliproom project summary and create a **draft edit plan**. This bridge does not control the live editor, render a video, read media files, or start a network server. Import the plan into NTK Cliproom yourself and review it before exporting.
 
-See the [Windows install guide](WINDOWS-DESKTOP.md) for the setup file and instructions. The browser source ZIP below remains a separate developer option.
+## Setup
 
-## Use the source ZIP on Windows
+1. Install Node.js 20 or newer if needed. No npm install is required for the bridge.
+2. In NTK Cliproom, open a video and click **Save project** to download its snapshot. Move the downloaded JSON to a folder you own.
+3. Create a separate folder for proposed plans. Use ordinary files and folders, not shortcuts or symbolic links.
+4. Add a **local stdio** MCP server in your client, using its settings or its documented configuration syntax. Here is the common JSON shape. Replace the example paths with yours:
 
-1. Extract this ZIP into its own folder. Install [Node.js LTS](https://nodejs.org) if it is not already installed.
-2. Open `start-windows.bat`. When it prints the local address, open **http://127.0.0.1:4173/** in Chrome or Edge. Leave the window open while editing.
-3. Click **Try demo clip**, or **Choose a file** in Guided mode. Click **Social reel** for vertical video, drag the handles to trim, type an opening caption, then preview and export.
-4. In **Studio**, find more precise trims, splitting and removal, framing, timed captions, SRT/VTT, and independent source and overlay audio settings. Use **Settings → Export options** to choose video or audio-only output and the file format.
-5. **Save project** downloads an edit JSON. Keep the JSON next to your source video. To reopen, pick **Settings → Open project**, return to the Editor, then reattach the original file when asked. Separate audio overlays must be reattached. Keep the original filename. If you joined audio clips, save **Download joined source WAV** from Studio and use that WAV when reopening the edit.
+```json
+{
+  "mcpServers": {
+    "cliproom": {
+      "command": "node",
+      "args": ["C:/ntk-cliproom/mcp/server.mjs"],
+      "env": {
+        "CLIPROOM_PROJECT_FILE": "C:/ntk-cliproom/Projects/my-project.json",
+        "CLIPROOM_PLAN_DIR": "C:/ntk-cliproom/Plans"
+      }
+    }
+  }
+}
+```
 
-Chrome/Edge compatibility, file size and CPU speed affect rendering. Automatic often exports WebM. Explicit formats can start a pinned FFmpeg.wasm converter on first use (about 31 MB fetched from jsDelivr); media bytes stay on your device. The recorder runs in real time, so keep the tab in front. Start with short clips at 720p on the 16 GB CPU-only laptop.
+If opening a pilot copy, point the command at its actual extracted folder. The two environment variables are optional: the project file enables reading and timing checks; the plan folder is needed only for saving. To change the approved paths, or if you replace rather than update the configured snapshot file, restart the server. No API key is needed. Use only a client you trust: although the bridge is local, the client may send the approved project title, captions and edit metadata to its model provider.
 
-## AI edit plans (local MCP)
+Try: **“Read my NTK Cliproom project, then draft a vertical social clip using the first five seconds and a bottom caption that reads ‘Made in Lagos.’ Save the plan for review.”** Then open the intended source video in NTK Cliproom, use its **Import edit plan** control and pick the new file. A plan edits the source already open in NTK Cliproom; it does not contain media or identify which source you should open.
 
-See [MCP setup](mcp/README.md). Save a project JSON, point the bridge at that one file and its own plans folder, then ask an MCP client to draft a trim, aspect or caption plan. Use **Settings → Import AI edit plan** in NTK Cliproom. A valid plan opens the Editor for review. Read the proposed changes and click Apply only when ready, or Dismiss. **Restore before AI plan** returns to the snapshot taken immediately before applying the plan. The bridge does not touch media, control the browser, publish, accept arbitrary paths, or provide a cloud endpoint. Local stdio and plan generation were tested, not each named desktop client or remote ChatGPT.
+## Tools
 
-## What’s not in this build
+- `cliproom_read_project`: summarizes only the configured `cliproom-project/v1` snapshot. Returns selected fields, never source names or file paths.
+- `cliproom_create_edit_plan`: validates a title and 1–30 commands; defaults to preview only. `save: true` creates a fresh JSON file in the approved output folder and returns the filename. It never overwrites a previous plan.
+- Times are seconds on the original source. With a snapshot configured, time ranges are checked against its source duration. Review how a caption intersects the chosen edit before export.
 
-Single primary media source (separate overlay audio; sequential audio join). No true multi-video tracks, keyframe editor, masks, AI auto-captioning, effects/transition marketplace, licensed stock library, or desktop executable. The three presets are editable framing layouts, not a template marketplace. No claim of parity with CapCut, Filmora, Premiere Pro or PowerDirector.
+Example plan:
 
-## For Antigravity: browser-to-Rust handoff
+```json
+{
+  "schema": "cliproom-edit-plan/v1",
+  "title": "Lagos social cut",
+  "commands": [
+    {"op": "set_aspect", "value": "9:16"},
+    {"op": "trim", "start": 0, "end": 5},
+    {"op": "set_caption", "text": "Made in Lagos", "start": 0, "end": 3, "position": "bottom"}
+  ]
+}
+```
 
-Read [BUILD-PLAN.md](BUILD-PLAN.md). Keep the HTML/CSS interface, project schema and MCP plan schema. Separate the preview/render adapter from the editing state, then add a Tauri window and native FFmpeg export. A full Rust rewrite is not a prerequisite. Run `node --test tests/editor.test.cjs mcp/server.test.mjs` for the bundled checks.
+## Verification and limits
 
-## Verify the editor and bridge
-
-- Built-in unit and MCP checks: `node --test tests/editor.test.cjs mcp/server.test.mjs`
-- Optional full browser regression: install Playwright and its Chromium test browser in a development checkout. Ensure FFmpeg and ffprobe are on PATH, then run `node --test tests/browser.test.cjs`. This uses generated/demo input, no accounts or remote MCP service. Set `CLIPROOM_CHROMIUM` to a compatible existing executable if needed.
-- Project JSON contains edit instructions, not your media. In MCP, commands use original source time; captions are limited to 180 characters, and trims and captions must span at least 0.12 seconds. A proposed trim does not bring previously removed sections back into the edit.
+Run `node --test mcp/server.test.mjs` from the NTK Cliproom folder. It spawns the real bridge and tests the legacy 2025 initialize/list/call handshake, snapshot filtering, plan creation and path protections. Tested on Node 24. It implements newline-delimited stdio and the negotiated [legacy MCP protocol](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio); the newer stateless MCP protocol and remote ChatGPT connectors are not implemented. The standalone bridge has been tested with a protocol client harness, not signed-in Codex, Antigravity, OpenCode or ChatGPT. Different clients may use different config formats.
