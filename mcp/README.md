@@ -1,5 +1,7 @@
 # NTK Cliproom local MCP bridge
 
+**Windows desktop installation:** Use the private executable and bridge paths described in the [Windows install guide](../WINDOWS-DESKTOP.md). No separate Node.js setup is needed for the installed desktop build.
+
 Use a local MCP client to read an optional NTK Cliproom project summary and create a **draft edit plan**. This bridge does not control the live editor, render a video, read media files, or start a network server. Import the plan into NTK Cliproom yourself and review it before exporting.
 
 ## Setup
