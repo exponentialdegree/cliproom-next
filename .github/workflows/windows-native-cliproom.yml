@@ -1,0 +1,70 @@
+name: Native Windows Cliproom
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-desktop-release]
+    paths:
+      - 'native/**'
+      - '.github/workflows/windows-native-cliproom.yml'
+  pull_request:
+    paths:
+      - 'native/**'
+      - '.github/workflows/windows-native-cliproom.yml'
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish self-contained executable
+        shell: pwsh
+        run: |
+          dotnet publish native/Cliproom.Windows/Cliproom.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o native/publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $files = @(Get-ChildItem native/publish -File -Recurse)
+          if ($files.Count -ne 1 -or $files[0].Name -ne 'NTK-Cliproom-Windows-x64-Native.exe') { throw 'Expected only the standalone executable.' }
+      - name: Verify native entry point with actual video, audio and MP4 output
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $env:Path = "$env:ChocolateyInstall\bin;$env:Path"
+          }
+          $homeDir = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP 'NTK native EXE only')
+          $workDir = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP 'Cliproom native media test')
+          $exe = Copy-Item native/publish/NTK-Cliproom-Windows-x64-Native.exe $homeDir.FullName -PassThru
+          $src = Join-Path $workDir 'test video.mp4'
+          $out = Join-Path $workDir 'output cut.mp4'
+          $log = Join-Path $workDir 'smoke log.txt'
+          ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=320x180:rate=30' -f lavfi -i 'sine=frequency=440:sample_rate=48000' -t 3 -c:v libx264 -pix_fmt yuv420p -c:a aac $src
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $originalHash = (Get-FileHash -Algorithm SHA256 $src).Hash
+          $proc = Start-Process $exe.FullName -WorkingDirectory $workDir.FullName -ArgumentList "--smoke `"$src`" `"$out`" `"$log`"" -PassThru
+          try {
+            if (-not $proc.WaitForExit(90000)) { throw 'Native editor smoke test did not exit.' }
+            if (Test-Path $log) { Get-Content $log }
+            if ($proc.ExitCode -ne 0 -or -not (Test-Path $out) -or -not (Test-Path $log) -or (Get-Content $log -Raw) -notlike 'PASS:*') { throw 'Native import / preview / export smoke test failed.' }
+            if ((Get-FileHash -Algorithm SHA256 $src).Hash -ne $originalHash) { throw 'Original input changed.' }
+            if (@(Get-ChildItem $homeDir -Force -File).Count -ne 1) { throw 'The executable unexpectedly wrote beside itself.' }
+            $media = ffprobe -v error -show_format -show_streams -of json $out | ConvertFrom-Json
+            if (-not ($media.streams | Where-Object { $_.codec_name -eq 'h264' -and $_.width -eq 320 -and $_.height -eq 180 })) { throw 'H.264 video stream incorrect.' }
+            if (-not ($media.streams | Where-Object { $_.codec_name -eq 'aac' })) { throw 'AAC audio missing.' }
+            if ([Math]::Abs([double]$media.format.duration - 1.5) -gt 0.25) { throw 'Unexpected output duration.' }
+          } finally { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }
+      - name: Package verified test artifact
+        shell: pwsh
+        run: |
+          $exe = Get-Item native/publish/NTK-Cliproom-Windows-x64-Native.exe
+          $hash = (Get-FileHash -Algorithm SHA256 $exe.FullName).Hash.ToLowerInvariant()
+          "$hash  $($exe.Name)" | Out-File "$($exe.FullName).sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cliproom-native-windows-x64
+          path: native/publish/*
+          if-no-files-found: error

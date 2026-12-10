@@ -7,3 +7,10 @@ node_modules/
 cliproom-edit-plan-*.json
 test-results/
 playwright-report/
+
+# Generated desktop build resources and outputs
+.desktop-runtime/
+src-tauri/target/
+src-tauri/gen/
+node_modules/
+artifacts/
